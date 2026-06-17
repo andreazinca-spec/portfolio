@@ -1,0 +1,138 @@
+# ============================================
+# GIORNO 1 — Variabili e Modello Mentale
+# ============================================
+
+# --- BLOCCO 1: Le variabili sono etichette ---
+
+x = 10          # Crei l'oggetto intero "10" in memoria, e "x" gli punta
+y = x           # "y" punta allo STESSO oggetto di "x", non a una copia
+
+print(x, y)     # Output: 10 10
+print(x is y)   # Output: True — confermato, puntano allo stesso oggetto
+
+x = 20          # Ora "x" punta a un NUOVO oggetto "20"
+print(x, y)     # Output: 20 10 — "y" non è cambiata! Puntava a "10"
+
+
+# --- BLOCCO 2: Il pericolo con i tipi MUTABILI ---
+
+lista_a = [1, 2, 3]    # Crei una lista in memoria
+lista_b = lista_a      # lista_b punta alla STESSA lista (attenzione!)
+
+lista_a.append(4)      # Modifichi l'oggetto lista in memoria
+print(lista_b)         # Output: [1, 2, 3, 4] — lista_b è "cambiata"!
+
+# Soluzione: se vuoi una copia vera, usa .copy()
+lista_c = lista_a.copy()
+lista_a.append(5)
+print(lista_c)         # Output: [1, 2, 3, 4] — lista_c è al sicuro
+
+
+# --- BLOCCO 3: Ispezionare i tipi come un pro ---
+
+nome = "Mario"
+eta = 30
+altezza = 1.78
+attivo = True
+niente = None
+
+# type() ti dice il tipo esatto
+print(type(nome))      # <class 'str'>
+print(type(eta))       # <class 'int'>
+
+# isinstance() è preferibile nei controlli — più flessibile
+print(isinstance(eta, int))        # True
+print(isinstance(altezza, float))  # True
+print(isinstance(niente, type(None)))  # True
+
+
+# --- BLOCCO 4: Assegnazioni multiple — sintassi Pythonica ---
+
+# Assegnazione multipla su una riga
+a, b, c = 1, 2, 3
+print(a, b, c)   # Output: 1 2 3
+
+# Swap di variabili senza variabile temporanea (unicità di Python!)
+a, b = b, a
+print(a, b)      # Output: 2 1
+
+# Assegnare lo stesso valore a più variabili
+x = y = z = 0
+print(x, y, z)   # Output: 0 0 0
+
+
+
+
+
+
+
+
+# ============================================
+# GIORNO 2 — Stringhe Avanzate
+# ============================================
+
+# --- BLOCCO 1: f-string avanzate ---
+
+nome = "Andrea"
+eta = 17
+altezza = 1.756789
+
+# Base — già la conosci
+print(f"Mi chiamo {nome} e ho {eta} anni.")
+
+# Formattare i decimali: :.2f = 2 cifre dopo la virgola
+print(f"Altezza: {altezza:.2f} metri")   # Output: 1.76
+
+# Allineamento testo — utile per tabelle
+print(f"{nome:<10} | {eta:>5}")   # sinistra | destra
+# Output: "Andrea     |    17"
+
+# Espressioni dentro le f-string (Python le calcola al volo!)
+print(f"Tra 10 anni avrò {eta + 10} anni.")
+
+
+# --- BLOCCO 2: Metodi fondamentali ---
+
+testo = "  Ciao, Mondo!  "
+
+# Pulizia — rimuove spazi (e newline) all'inizio e alla fine
+print(testo.strip())          # "Ciao, Mondo!"
+
+# Maiuscolo / minuscolo
+print(testo.strip().upper())  # "CIAO, MONDO!"
+print(testo.strip().lower())  # "ciao, mondo!"
+
+# Controlla il contenuto
+email = "andrea@example.com"
+print(email.startswith("andrea"))   # True
+print(email.endswith(".com"))       # True
+print("@" in email)                 # True — operatore 'in'
+
+# Sostituisci
+frase = "Python è difficile"
+print(frase.replace("difficile", "fantastico"))  # "Python è fantastico"
+
+# Dividi una stringa in lista — utilissimo con i CSV!
+dati = "Luca,17,Roma"
+parti = dati.split(",")
+print(parti)          # ['Luca', '17', 'Roma']
+print(parti[0])       # 'Luca'
+
+# Unisci una lista in stringa — l'opposto di split
+parole = ["Python", "è", "bello"]
+print(" ".join(parole))   # "Python è bello"
+
+
+# --- BLOCCO 3: Slicing ---
+
+testo = "Python"
+#        012345       ← indici positivi (da sinistra)
+#       -6-5-4-3-2-1  ← indici negativi (da destra)
+
+print(testo[0])      # 'P'  — primo carattere
+print(testo[-1])     # 'n'  — ultimo carattere
+print(testo[0:3])    # 'Pyt' — dal carattere 0 al 2 (3 è escluso!)
+print(testo[2:])     # 'thon' — dal carattere 2 fino alla fine
+print(testo[:3])     # 'Pyt' — dall'inizio al carattere 2
+print(testo[::2])    # 'Pto' — ogni 2 caratteri (il "passo")
+print(testo[::-1])   # 'nohtyP' — stringa rovesciata!

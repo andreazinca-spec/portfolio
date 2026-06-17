@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Serate Malta | 18-23 Agosto</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #ff4757;
+            --secondary: #2ed573;
+            --accent: #1e90ff;
+            --price-bg: #22c55e;
+        }
+
+        .malta-events-widget {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 25px;
+            border-radius: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+
+        .malta-events-widget * {
+            box-sizing: border-box;
+        }
+
+        .malta-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .malta-header h2 {
+            color: #ffffff;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .malta-header h2 span {
+            color: var(--primary);
+        }
+
+        .main-sites {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .site-link {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            border: 1px solid rgba(30, 144, 255, 0.3);
+        }
+
+        .site-link:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .malta-filters {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+            color: var(--text-muted);
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            background-color: #334155;
+            color: var(--text-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.4);
+        }
+
+        .filter-selectors-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .select-wrapper {
+            flex: 1;
+            min-width: 200px;
+            margin-top: 5px;
+        }
+
+        .filter-select {
+            background-color: #334155;
+            color: var(--text-color);
+            border: 1px solid #475569;
+            padding: 10px 15px;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .event-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            border-top: 5px solid var(--accent);
+            position: relative;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        /* Colori dinamici per categorie */
+        .event-card.boat { border-top-color: #00ced1; }
+        .event-card.schiuma { border-top-color: #ffa500; }
+        .event-card.preserate { border-top-color: #da70d6; }
+        .event-card.toy-beach { border-top-color: #ff69b4; }
+        .event-card.normali { border-top-color: #1e90ff; }
+
+        .card-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .event-category {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .event-price-badge {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .event-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+            color: #ffffff;
+        }
+
+        .event-meta {
+            font-size: 13.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .event-date {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .event-location {
+            color: #cbd5e1;
+        }
+
+        .event-info-tag {
+            background-color: rgba(255, 255, 255, 0.06);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--primary);
+            color: #e2e8f0;
+        }
+
+        .theme-badge {
+            display: inline-block;
+            font-size: 11px;
+            background: rgba(255, 71, 87, 0.15);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .event-link {
+            display: block;
+            text-align: center;
+            background-color: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-top: auto;
+            transition: background-color 0.2s;
+        }
+
+        .event-link:hover {
+            background-color: #ff6b81;
+        }
+
+        .no-events {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .malta-events-widget { padding: 15px; }
+            .malta-header h2 { font-size: 22px; }
+            .filter-selectors-container { flex-direction: column; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="malta-events-widget">
+    <div class="malta-header">
+        <h2>Filtro Serate Malta <span>18-23 Agosto</span></h2>
+        <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 15px;">Trova la serata perfetta per la tua vacanza</p>
+        
+        <div class="main-sites">
+            <a href="https://maltafiesta.com/it/escursioni-malta/" target="_blank" class="site-link">MaltaFiesta Escursioni</a>
+            <a href="https://maltapartyvibes.com/it/pages/malta-events-calendar" target="_blank" class="site-link">MaltaPartyVibes Calendario</a>
+        </div>
+    </div>
+
+    <div class="malta-filters">
+        <div class="filter-group">
+            <span class="filter-label">1. Seleziona il Giorno:</span>
+            <div class="btn-group" id="dayFilters">
+                <button class="filter-btn active" data-day="all">Tutti i giorni</button>
+                <button class="filter-btn" data-day="18">Mar 18</button>
+                <button class="filter-btn" data-day="19">Mer 19</button>
+                <button class="filter-btn" data-day="20">Gio 20</button>
+                <button class="filter-btn" data-day="21">Ven 21</button>
+                <button class="filter-btn" data-day="22">Sab 22</button>
+                <button class="filter-btn" data-day="23">Dom 23</button>
+            </div>
+        </div>
+
+        <div class="filter-selectors-container">
+            <div class="filter-group select-wrapper">
+                <label class="filter-label" for="categoryFilter">2. Filtra per Categoria:</label>
+                <select class="filter-select" id="categoryFilter">
+                    <option value="all">Tutte le categorie</option>
+                    <option value="Boat">Boat Party (Feste in barca)</option>
+                    <option value="Schiuma Party">Schiuma Party</option>
+                    <option value="Preserate">Preserate / Pool Party</option>
+                    <option value="Toy Room Beach">Toy Room Beach Club</option>
+                    <option value="Normali">Club & Serate Standard</option>
+                </select>
+            </div>
+
+            <div class="filter-group select-wrapper">
+                <label class="filter-label" for="themeFilter">3. Filtra per Tema:</label>
+                <select class="filter-select" id="themeFilter">
+                    <option value="all">Tutti i temi</option>
+                    <option value="FRENCH">FRENCH</option>
+                    <option value="WHITE">WHITE</option>
+                    <option value="ELEGANTE">ELEGANTE</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="events-grid" id="eventsGrid">
+        </div>
+</div>
+
+<script>
+    // Database interno aggiornato con Prezzi e Temi specificati
+    const events = [
+        {
+            name: "Mega Boat Party",
+            category: "Boat",
+            categoryDisplay: "Boat Party",
+            class: "boat",
+            location: "Partenza Barca (MaltaFiesta)",
+            date: "18",
+            dayName: "Martedì 18 Agosto",
+            price: "69$",
+            theme: "",
+            info: "Festa in barca pomeridiana/serale.",
+            url: "https://maltafiesta.com/it/eventi/boat-party-malta/mega-boat-party/"
+        },
+        {
+            name: "White Boat Party Malta All Inclusive",
+            category: "Boat",
+            categoryDisplay: "Boat Party",
+            class: "boat",
+            location: "Partenza Barca (MaltaPartyVibes)",
+            date: "22",
+            dayName: "Sabato 22 Agosto",
+            price: "69-89$",
+            theme: "WHITE",
+            info: "Formula All Inclusive.",
+            url: "https://maltapartyvibes.com/it/products/white-boat-party-malta-all-inclusive"
+        },
+        {
+            name: "Foam Party Aria Complex",
+            category: "Schiuma Party",
+            categoryDisplay: "Schiuma Party",
+            class: "schiuma",
+            location: "Aria Complex",
+            date: "all",
+            dayName: "Date ricorrenti (Verifica sul sito)",
+            price: "25$",
+            theme: "",
+            info: "Il leggendario party con la schiuma di Malta.",
+            url: "https://maltafiesta.com/it/eventi/aria-complex-malta/foam-party-aria-complex/"
+        },
+        {
+            name: "Pool Party Flo Skypool",
+            category: "Preserate",
+            categoryDisplay: "Preserata / Pool Party",
+            class: "preserate",
+            location: "Flo Skypool",
+            date: "22",
+            dayName: "Sabato 22 Agosto",
+            price: "15$",
+            theme: "",
+            info: "Splendida piscina panoramica.",
+            url: "https://maltafiesta.com/it/eventi/flo-skypool-malta/pool-party-flo-skypool/"
+        },
+        {
+            name: "White Pool Party Toy Room Beach Club",
+            category: "Toy Room Beach",
+            categoryDisplay: "Toy Room Beach Club",
+            class: "toy-beach",
+            location: "Toy Room Beach Club",
+            date: "19",
+            dayName: "Mercoledì 19 Agosto",
+            price: "15$",
+            theme: "WHITE",
+            info: "Festa a bordo piscina.",
+            url: "https://maltafiesta.com/it/eventi/toy-room-beach-club-malta/white-pool-party-toy-room-beach-club/"
+        },
+        {
+            name: "Pool Party Friday Toy Room Beach Club",
+            category: "Toy Room Beach",
+            categoryDisplay: "Toy Room Beach Club",
+            class: "toy-beach",
+            location: "Toy Room Beach Club",
+            date: "21",
+            dayName: "Venerdì 21 Agosto",
+            price: "15$",
+            theme: "",
+            info: "Evento diurno (Durante il giorno).",
+            url: "https://maltafiesta.com/it/eventi/toy-room-beach-club-malta/pool-party-friday-toy-room-beach-club/"
+        },
+        // GIANPULA
+        {
+            name: "Mamacita Reggaeton Party",
+            category: "Normali",
+            categoryDisplay: "Gianpula Club",
+            class: "normali",
+            location: "Gianpula Malta",
+            date: "18",
+            dayName: "Martedì 18 Agosto",
+            price: "25-35$",
+            theme: "",
+            info: "Serata a ritmo di musica Reggaeton & HipHop.",
+            url: "http://maltapartyvibes.com/it/products/mamacita-reggaeton-party-gianpula-malta"
+        },
+        {
+            name: "Bad Bunnies",
+            category: "Normali",
+            categoryDisplay: "Gianpula Club",
+            class: "normali",
+            location: "Gianpula Malta",
+            date: "19",
+            dayName: "Mercoledì 19 Agosto",
+            price: "20$",
+            theme: "",
+            info: "Serata ad alto impatto di divertimento.",
+            url: "https://maltafiesta.com/it/eventi/gianpula-malta/bad-bunnies-gianpula/"
+        },
+        {
+            name: "French Night Fever - Project X",
+            category: "Normali",
+            categoryDisplay: "Gianpula Club",
+            class: "normali",
+            location: "Gianpula Malta",
+            date: "20",
+            dayName: "Giovedì 20 Agosto",
+            price: "20-30$",
+            theme: "FRENCH",
+            info: "Evento spettacolare a tema Project X.",
+            url: "https://maltapartyvibes.com/it/products/french-night-fever-projet-x"
+        },
+        {
+            name: "White Party Friday",
+            category: "Normali",
+            categoryDisplay: "Gianpula Club",
+            class: "normali",
+            location: "Gianpula Malta",
+            date: "21",
+            dayName: "Venerdì 21 Agosto",
+            price: "20$",
+            theme: "WHITE",
+            info: "Vestiti completamente di bianco.",
+            url: "https://maltafiesta.com/it/eventi/gianpula-malta/white-party-friday-gianpula/"
+        },
+        {
+            name: "French Touch",
+            category: "Normali",
+            categoryDisplay: "Gianpula Rooftop",
+            class: "normali",
+            location: "Gianpula Rooftop",
+            date: "22",
+            dayName: "Sabato 22 Agosto",
+            price: "20-30$",
+            theme: "FRENCH",
+            info: "Atmosfera sul rooftop del Gianpula.",
+            url: "https://maltapartyvibes.com/it/products/french-touch-gianpula-rooftop"
+        },
+        // TOY ROOM
+        {
+            name: "Le Désir",
+            category: "Normali",
+            categoryDisplay: "Toy Room Club",
+            class: "normali",
+            location: "Toy Room Malta",
+            date: "18",
+            dayName: "Martedì 18 Agosto",
+            price: "25$",
+            theme: "FRENCH",
+            info: "Stile e musica ricercata.",
+            url: "https://maltafiesta.com/it/eventi/toy-room-malta/le-desir-toy-room/"
+        },
+        {
+            name: "Glow Party",
+            category: "Normali",
+            categoryDisplay: "Toy Room Club",
+            class: "normali",
+            location: "Toy Room Malta",
+            date: "19",
+            dayName: "Mercoledì 19 Agosto",
+            price: "20$",
+            theme: "",
+            info: "Colori ed energia con il tema NEON.",
+            url: "https://maltafiesta.com/it/eventi/toy-room-malta/glow-toy-room/"
+        },
+        {
+            name: "Señorita",
+            category: "Normali",
+            categoryDisplay: "Toy Room Club",
+            class: "normali",
+            location: "Toy Room Malta",
+            date: "20",
+            dayName: "Giovedì 20 Agosto",
+            price: "25$",
+            theme: "",
+            info: "Serata caliente a ritmo reggaeton.",
+            url: "https://maltafiesta.com/it/eventi/toy-room-malta/senorita-toy-room/"
+        },
+        {
+            name: "Circus Party",
+            category: "Normali",
+            categoryDisplay: "Toy Room Club",
+            class: "normali",
+            location: "Toy Room Malta",
+            date: "21",
+            dayName: "Venerdì 21 Agosto",
+            price: "20$",
+            theme: "",
+            info: "Atmosfera TRENDY / CIRCUS.",
+            url: "https://maltafiesta.com/it/eventi/toy-room-malta/circus-party-toy-room/"
+        },
+        {
+            name: "Wild West Saturdays",
+            category: "Normali",
+            categoryDisplay: "Toy Room Club",
+            class: "normali",
+            location: "Toy Room Malta",
+            date: "22",
+            dayName: "Sabato 22 Agosto",
+            price: "25$",
+            theme: "",
+            info: "Serata a tema Wild West.",
+            url: "https://maltafiesta.com/it/eventi/toy-room-malta/wild-west-saturdays-toy-room/"
+        },
+        // TWENTY TWO
+        {
+            name: "White Party TwentyTwo",
+            category: "Normali",
+            categoryDisplay: "TwentyTwo Club (22° Piano)",
+            class: "normali",
+            location: "TwentyTwo Malta",
+            date: "19",
+            dayName: "Mercoledì 19 Agosto",
+            price: "20$",
+            theme: "WHITE",
+            info: "Location panoramica ed esclusiva al 22° piano.",
+            url: "https://maltafiesta.com/it/eventi/twenty-two-malta/white-party-twenty-two/"
+        },
+        {
+            name: "Glam Night",
+            category: "Normali",
+            categoryDisplay: "TwentyTwo Club (22° Piano)",
+            class: "normali",
+            location: "TwentyTwo Malta",
+            date: "20",
+            dayName: "Giovedì 20 Agosto",
+            price: "15$",
+            theme: "ELEGANTE",
+            info: "Abbigliamento consigliato elegante.",
+            url: "https://maltafiesta.com/it/eventi/twenty-two-malta/glam-night-twenty-two/"
+        },
+        {
+            name: "Ladies Night",
+            category: "Normali",
+            categoryDisplay: "TwentyTwo Club (22° Piano)",
+            class: "normali",
+            location: "TwentyTwo Malta",
+            date: "21",
+            dayName: "Venerdì 21 Agosto",
+            price: "15$",
+            theme: "",
+            info: "Serata speciale Ladies Night.",
+            url: "https://maltafiesta.com/it/eventi/twenty-two-malta/ladies-night-twenty-two/"
+        },
+        {
+            name: "Starlight",
+            category: "Normali",
+            categoryDisplay: "TwentyTwo Club (22° Piano)",
+            class: "normali",
+            location: "TwentyTwo Malta",
+            date: "22",
+            dayName: "Sabato 22 Agosto",
+            price: "15$",
+            theme: "ELEGANTE",
+            info: "Stile Summer Chic / Elegante.",
+            url: "https://maltafiesta.com/it/eventi/twenty-two-malta/starlight-twenty-two/"
+        },
+        // HUGO HOTEL / INFINITY POOL
+        {
+            name: "Neon Pool Party",
+            category: "Normali",
+            categoryDisplay: "Hugo Hotel (Infinity Pool)",
+            class: "normali",
+            location: "Rooftop Pool Hugo's",
+            date: "18",
+            dayName: "Martedì 18 Agosto",
+            price: "25$",
+            theme: "",
+            info: "Festa in piscina sul Rooftop con luci Neon.",
+            url: "https://maltafiesta.com/it/eventi/hugo-hotel-malta/neon-pool-party-hugo-hotel/"
+        },
+        {
+            name: "French Pool Party",
+            category: "Normali",
+            categoryDisplay: "Hugo Hotel (Infinity Pool)",
+            class: "normali",
+            location: "Infinity Pool Hugo's",
+            date: "19",
+            dayName: "Mercoledì 19 Agosto",
+            price: "20-50$",
+            theme: "FRENCH",
+            info: "Festa in piscina raffinata.",
+            url: "https://maltapartyvibes.com/it/products/french-pool-party-infinity"
+        },
+        {
+            name: "Moonlight Swim Rooftop Pool Party",
+            category: "Normali",
+            categoryDisplay: "Hugo Hotel (Infinity Pool)",
+            class: "normali",
+            location: "Rooftop Pool Hugo's",
+            date: "21",
+            dayName: "Venerdì 21 Agosto",
+            price: "25-35$",
+            theme: "",
+            info: "Bagno notturno suggestivo sotto le stelle.",
+            url: "https://maltapartyvibes.com/it/products/moonlight-swim-rooftop-pool-party-hugos-malta"
+        }
+    ];
+
+    let currentDay = 'all';
+    let currentCategory = 'all';
+    let currentTheme = 'all';
+
+    function filterEvents() {
+        const grid = document.getElementById('eventsGrid');
+        grid.innerHTML = '';
+
+        const filtered = events.filter(event => {
+            const matchesDay = currentDay === 'all' || event.date === 'all' || event.date === currentDay;
+            const matchesCategory = currentCategory === 'all' || event.category === currentCategory;
+            const matchesTheme = currentTheme === 'all' || event.theme === currentTheme;
+            return matchesDay && matchesCategory && matchesTheme;
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div class="no-events">Nessuna serata programmata con i filtri selezionati. Prova a cambiarli!</div>';
+            return;
+        }
+
+        filtered.forEach(event => {
+            const card = document.createElement('div');
+            card.className = `event-card ${event.class}`;
+            
+            let themeBadgeHtml = '';
+            if (event.theme) {
+                themeBadgeHtml = `<div class="theme-badge">✨ Tema: ${event.theme}</div>`;
+            }
+
+            card.innerHTML = `
+                <div class="card-body">
+                    <div class="card-top-row">
+                        <div class="event-category">${event.categoryDisplay}</div>
+                        <div class="event-price-badge">${event.price}</div>
+                    </div>
+                    <h3 class="event-title">${event.name}</h3>
+                    <div class="event-meta">
+                        <span>📅</span>
+                        <span class="event-date">${event.dayName}</span>
+                    </div>
+                    <div class="event-meta">
+                        <span>📍</span>
+                        <span class="event-location">${event.location}</span>
+                    </div>
+                    <div class="event-info-tag">${event.info}</div>
+                    ${themeBadgeHtml}
+                    <a href="${event.url}" target="_blank" class="event-link" style="margin-top: 15px;">Info & Biglietti ↗</a>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    document.querySelectorAll('#dayFilters .filter-btn').forEach(button => {
+        button.addEventListener('click', (e) => {
+            document.querySelectorAll('#dayFilters .filter-btn').forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            currentDay = e.target.getAttribute('data-day');
+            filterEvents();
+        });
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', (e) => {
+        currentCategory = e.target.value;
+        filterEvents();
+    });
+
+    document.getElementById('themeFilter').addEventListener('change', (e) => {
+        currentTheme = e.target.value;
+        filterEvents();
+    });
+
+    filterEvents();
+</script>
+
+</body>
+</html>
+"""
+}

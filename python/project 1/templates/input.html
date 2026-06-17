@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+    body { font-family: sans-serif; padding: 50px; text-align: center; background-color: #f4f4f4; }
+    form { background: white; padding: 20px; border-radius: 10px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    input { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+    button { padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background-color: #218838; }
+</style>
+</head>
+<body>
+    <h2>Come ti chiami?</h2>
+    
+    <form method="POST">
+        <input type="text" name="nome_utente" placeholder="Scrivi qui...">
+        <button type="submit">Invia</button>
+    </form>
+{% if nome %}
+    <div class="saluto">
+        <h1>Ciao {{ nome }}!</h1>
+        <p>Benvenuto nel sistema.</p>
+        
+        <hr>
+        <p>Curioso? <a href="/admin">Guarda chi è entrato prima di te</a></p>
+    </div>
+{% endif %}
+
+</body>
+</html>

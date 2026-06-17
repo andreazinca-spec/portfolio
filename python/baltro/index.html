@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Balatro Clone - Sort & Pixel BG Edition</title>
+    <style>
+        :root {
+            --bg-color: #0f111a;
+            --balatro-blue: #00d2ff;
+            --balatro-red: #fe5f55;
+            --balatro-gold: #ffd700;
+            --balatro-green: #1dd1a1;
+            --balatro-purple: #a29bfe;
+            --shop-bg: #1e272e;
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            color: white; 
+            font-family: 'Courier New', Courier, monospace; 
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- SFONDO MOVIMENTATO E PIXELATO (SOLO BG) --- */
+        .bg-container {
+            position: fixed;
+            inset: -50%;
+            z-index: -5;
+            background: repeating-conic-gradient(from 0deg, #1a2a3a 0deg 15deg, #0a121a 15deg 30deg);
+            animation: backgroundVortex 40s linear infinite;
+        }
+
+        @keyframes backgroundVortex {
+            from { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            to { transform: rotate(360deg) scale(1); }
+        }
+
+        .pixel-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -4;
+            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%), 
+                              linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+            background-size: 100% 4px, 4px 100%;
+            pointer-events: none;
+        }
+
+        .vignette {
+            position: fixed; inset: 0; z-index: -3;
+            background: radial-gradient(circle, rgba(0,0,0,0) 40%, rgba(0,0,0,0.8) 100%);
+            pointer-events: none;
+        }
+
+        /* --- TOOLTIP SHOP --- */
+        .item-card {
+            background: #252e38; border: 2px solid #444; border-radius: 8px;
+            padding: 12px; cursor: pointer; position: relative; text-align: center; margin-bottom: 8px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .item-card:hover { border-color: var(--balatro-gold); transform: scale(1.05); }
+
+        .tooltip {
+            visibility: hidden; width: 180px; background-color: #000; color: #fff;
+            text-align: center; border-radius: 6px; padding: 10px;
+            position: absolute; z-index: 2000; left: 105%; top: 50%;
+            transform: translateY(-50%); border: 2px solid var(--balatro-gold);
+            font-size: 0.8rem; box-shadow: 0 0 15px rgba(0,0,0,0.8);
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+        .item-card:hover .tooltip { visibility: visible; opacity: 1; }
+
+        .shop-section-title { color: var(--balatro-blue); font-size: 0.8rem; margin-top: 15px; margin-bottom: 10px; border-bottom: 1px solid #444; text-transform: uppercase; }
+
+        /* --- CARTE E BOTTONI (NITIDI) --- */
+        .card { 
+            width: 85px; height: 125px; background: white; color: black; border-radius: 10px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 1.5rem; cursor: pointer; 
+            box-shadow: 4px 4px 10px rgba(0,0,0,0.5); position: relative;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            image-rendering: auto; /* Forza nitidezza */
+        }
+        .card:hover { transform: translateY(-10px); z-index: 10; }
+        .card.selected { transform: translateY(-45px) !important; outline: 4px solid var(--balatro-blue); }
+        .card.Rossi { color: #d63031; }
+
+        .btn { padding: 12px 30px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; color: white; margin: 0 5px; }
+        .btn-play { background: #27ae60; box-shadow: 0 4px #1e8449; }
+        .btn-discard { background: #c0392b; box-shadow: 0 4px #922b21; }
+        
+        /* BOTTONI SORT */
+        .btn-sort { background: #444; font-size: 0.7rem; padding: 5px 10px; margin-bottom: 10px; border: 1px solid #666; transition: background 0.2s; }
+        .btn-sort:hover { background: #666; }
+
+        /* Layout */
+        #side-panel { width: 320px; background: var(--shop-bg); border-right: 4px solid #3d3d3d; display: flex; flex-direction: column; padding: 20px; position: relative; z-index: 100; }
+        #main-content { flex-grow: 1; display: flex; flex-direction: column; align-items: center; padding: 20px; position: relative; z-index: 100; }
+        .score-container { background: #000; border: 4px solid #444; padding: 20px; border-radius: 15px; min-width: 420px; text-align: center; margin-bottom: 15px; }
+        #board { display: flex; gap: 12px; min-height: 180px; align-items: flex-end; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-container"></div>
+    <div class="pixel-overlay"></div>
+    <div class="vignette"></div>
+
+    <div id="loading-screen" style="position: fixed; inset: 0; background: black; z-index: 11000; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.8s ease;">
+        <div style="font-size: 4rem; color: var(--balatro-red); font-weight: 900;">BALATRO</div>
+        <button class="btn btn-play" style="margin-top: 20px;" onclick="startGame()">GIOCA</button>
+    </div>
+
+    <div id="side-panel">
+        <div id="shop-lock-overlay" style="position: absolute; inset: 0; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1100;">
+            <div style="font-size: 4rem;">🔒</div>
+            <p>COMPLETA IL ROUND</p>
+        </div>
+        <div style="text-align: center; color: var(--balatro-gold); font-size: 1.8rem; border-bottom: 3px solid var(--balatro-gold);">NEGOZIO</div>
+        <div class="wallet-amount" id="shop-money-display" style="font-size: 1.8rem; color: var(--balatro-green); text-align: center; font-weight: bold;">$0</div>
+        
+        <div class="shop-section-title">JOLLY</div>
+        <div id="shop-jokers"></div>
+        
+        <div class="shop-section-title">TAROCCHI E PIANETI</div>
+        <div id="shop-consumables"></div>
+
+        <button onclick="rerollShop()" class="btn" style="background: #e67e22; width:100%; margin: 20px 0;">Reroll ($2)</button>
+        <button id="btn-next-round" style="display:none; width:100%; padding:15px; background:var(--balatro-green); border:none; border-radius:10px; color:white; font-weight:bold; cursor:pointer;" onclick="prossimoRound()">PROSSIMO ROUND</button>
+    </div>
+
+    <div id="main-content">
+        <div id="hand-name" style="font-size: 2rem; color: var(--balatro-gold); height: 50px; font-weight: 900;"></div>
+        <div class="score-container">
+            <div style="display: flex; gap: 15px; font-size: 2.5rem; font-weight: bold; justify-content: center;">
+                <div style="background: var(--balatro-blue); padding: 5px 25px; border-radius: 8px;" id="display-chips">0</div>
+                <div style="color:white; align-self: center;">X</div>
+                <div style="background: var(--balatro-red); padding: 5px 25px; border-radius: 8px;" id="display-mult">0</div>
+            </div>
+            <div id="target-display" style="color:var(--balatro-gold); margin-top:10px;">OBIETTIVO: 300</div>
+            <div id="current-score-display" style="font-size: 3.5rem; font-weight: 900;">0</div>
+        </div>
+
+        <div id="jokers-grid" style="display:flex; gap:12px; margin-bottom: 20px; min-height: 80px;"></div>
+
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-sort" onclick="ordinaMano('valore')">ORDINA (VALORE ↓)</button>
+            <button class="btn btn-sort" onclick="ordinaMano('seme')">ORDINA (SEME ♠♦)</button>
+        </div>
+
+        <div id="board"></div>
+
+        <div style="margin-top: 35px;">
+            <button class="btn btn-play" onclick="giocaMano()">GIOCA MANO</button>
+            <button class="btn btn-discard" onclick="scartaEripesca()">SCARTA</button>
+        </div>
+
+        <div style="position: absolute; bottom: 25px; display: flex; gap: 20px; background: rgba(0,0,0,0.8); padding: 15px 30px; border-radius: 50px; border: 1px solid #555;">
+            <div>ANTE: <span id="ante-display" style="color:var(--balatro-gold)">1/8</span></div>
+            <div>💰 <span id="money-display" style="color:var(--balatro-green);">$4</span></div>
+            <div>Mani: <span id="hands-left">4</span></div>
+            <div>Scarti: <span id="discards-left">3</span></div>
+        </div>
+    </div>
+
+<script>
+    const jokerDB = [
+        { type: 'joker', nome: 'Jolly Base', desc: '+4 Mult fisso.', mult: 4, chips: 0, prezzo: 3 },
+        { type: 'joker', nome: 'Chip Master', desc: '+50 Chips fisse.', mult: 0, chips: 50, prezzo: 5 },
+        { type: 'joker', nome: 'Vagabondo', desc: '+10 Mult se hai meno di $5.', mult: 10, chips: 0, prezzo: 4 }
+    ];
+
+    const planetDB = [
+        { type: 'planet', nome: 'Giove', target: 'Colore', desc: 'Livella il Colore.', prezzo: 3 }
+    ];
+
+    const semiOrdati = ['♠️', '♥️', '♣️', '♦️'];
+    const valori = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const handsInfo = {
+        "Scala Colore": { chips: 100, mult: 8, level: 1, addChips: 40, addMult: 4 },
+        "Poker": { chips: 60, mult: 7, level: 1, addChips: 30, addMult: 3 },
+        "Full": { chips: 40, mult: 4, level: 1, addChips: 25, addMult: 2 },
+        "Colore": { chips: 35, mult: 4, level: 1, addChips: 15, addMult: 2 },
+        "Scala": { chips: 30, mult: 4, level: 1, addChips: 30, addMult: 2 },
+        "Tris": { chips: 30, mult: 3, level: 1, addChips: 20, addMult: 2 },
+        "Doppia Coppia": { chips: 20, mult: 2, level: 1, addChips: 20, addMult: 1 },
+        "Coppia": { chips: 10, mult: 2, level: 1, addChips: 15, addMult: 1 },
+        "Carta Alta": { chips: 5, mult: 1, level: 1, addChips: 10, addMult: 1 }
+    };
+
+    let ante = 1, money = 4, currentScore = 0, targetScore = 300;
+    let handsLeft = 4, discardsLeft = 3;
+    let mazzo = [], mano = [], selezionate = [], jokers = [];
+    let currentSortMode = 'valore'; // DEFAULT: VALORE DECRESCENTE
+
+    function startGame() {
+        document.getElementById('loading-screen').style.opacity = '0';
+        setTimeout(() => document.getElementById('loading-screen').style.display = 'none', 800);
+        initMazzo(); pescaCarte(); aggiornaUI();
+    }
+
+    function initMazzo() {
+        mazzo = [];
+        for (let s of semiOrdati) valori.forEach((v, idx) => mazzo.push({ v, s, n: idx + 2 }));
+        mazzo.sort(() => Math.random() - 0.5);
+    }
+
+    function pescaCarte() {
+        while (mano.length < 8 && mazzo.length > 0) mano.push(mazzo.pop());
+        ordinaMano(currentSortMode); // Applica ordinamento default
+    }
+
+    // NUOVA FUNZIONE DI ORDINAMENTO
+    function ordinaMano(modo) {
+        currentSortMode = modo;
+        if (modo === 'valore') {
+            mano.sort((a, b) => b.n - a.n); // Decrescente
+        } else if (modo === 'seme') {
+            mano.sort((a, b) => semiOrdati.indexOf(a.s) - semiOrdati.indexOf(b.s) || b.n - a.n);
+        }
+        renderBoard();
+    }
+
+    function renderBoard() {
+        const board = document.getElementById('board'); board.innerHTML = '';
+        mano.forEach((carta) => {
+            const div = document.createElement('div');
+            const isSelected = selezionate.includes(carta);
+            div.className = `card ${['♥️', '♦️'].includes(carta.s) ? 'Rossi' : ''}`;
+            if (isSelected) div.classList.add('selected');
+            div.innerHTML = `<div>${carta.v}</div><div style="font-size:2rem">${carta.s}</div>`;
+            div.onclick = () => {
+                const i = selezionate.indexOf(carta);
+                if (i > -1) selezionate.splice(i, 1);
+                else if (selezionate.length < 5) selezionate.push(carta);
+                renderBoard(); aggiornaPreviewMano();
+            };
+            board.appendChild(div);
+        });
+    }
+
+    function giocaMano() {
+        const t = analizzaMano(selezionate); if (!t) return;
+        let bc = parseInt(document.getElementById('display-chips').innerText);
+        let bm = parseInt(document.getElementById('display-mult').innerText);
+        currentScore += (bc * bm); handsLeft--; rimuoviSelezionateEPesca();
+        if (currentScore >= targetScore) fineRound();
+        else if (handsLeft <= 0) location.reload();
+    }
+
+    function scartaEripesca() { if (discardsLeft > 0 && selezionate.length > 0) { discardsLeft--; rimuoviSelezionateEPesca(); } }
+
+    function rimuoviSelezionateEPesca() {
+        selezionate.forEach(x => { const idx = mano.indexOf(x); if(idx > -1) mano.splice(idx, 1); });
+        selezionate = []; pescaCarte(); aggiornaUI();
+    }
+
+    function fineRound() {
+        money += (3 + handsLeft);
+        document.getElementById('shop-lock-overlay').style.display = 'none';
+        document.getElementById('btn-next-round').style.display = 'block';
+        renderShop(); aggiornaUI();
+    }
+
+    function prossimoRound() {
+        document.getElementById('shop-lock-overlay').style.display = 'flex';
+        document.getElementById('btn-next-round').style.display = 'none';
+        ante++; currentScore = 0; handsLeft = 4; discardsLeft = 3;
+        initMazzo(); mano = []; pescaCarte();
+        targetScore = Math.floor(300 * Math.pow(1.8, ante - 1)); aggiornaUI();
+    }
+
+    function renderShop() {
+        const sj = document.getElementById('shop-jokers'); sj.innerHTML = '';
+        const sc = document.getElementById('shop-consumables'); sc.innerHTML = '';
+        for(let i=0; i<2; i++) sj.appendChild(createShopElement(jokerDB[Math.floor(Math.random()*jokerDB.length)]));
+        sc.appendChild(createShopElement(planetDB[0]));
+    }
+
+    function createShopElement(item) {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.innerHTML = `<b>${item.nome}</b><br>$${item.prezzo}<div class="tooltip">${item.desc}</div>`;
+        div.onclick = () => {
+            if (money >= item.prezzo) {
+                if (item.type === 'joker' && jokers.length < 5) {
+                    money -= item.prezzo; jokers.push({...item});
+                    renderJokers(); aggiornaUI(); div.style.opacity = '0.3'; div.onclick = null;
+                } else if (item.type === 'planet') {
+                    money -= item.prezzo; handsInfo[item.target].level++;
+                    aggiornaUI(); div.style.opacity = '0.3'; div.onclick = null;
+                }
+            }
+        };
+        return div;
+    }
+
+    function renderJokers() {
+        const grid = document.getElementById('jokers-grid'); grid.innerHTML = '';
+        jokers.forEach(j => {
+            const div = document.createElement('div');
+            div.className = 'item-card'; div.style.width = "70px"; div.innerHTML = j.nome.split(' ')[0];
+            grid.appendChild(div);
+        });
+    }
+
+    function rerollShop() { if (money >= 2) { money -= 2; renderShop(); aggiornaUI(); } }
+
+    function analizzaMano(cards) {
+        if (cards.length === 0) return null;
+        const c = {}; cards.forEach(x => c[x.v] = (c[x.v] || 0) + 1);
+        const vc = Object.values(c);
+        if (vc.includes(4)) return "Poker";
+        if (vc.includes(3) && vc.includes(2)) return "Full";
+        if (vc.includes(3)) return "Tris";
+        if (vc.includes(2)) return "Coppia";
+        return "Carta Alta";
+    }
+
+    function aggiornaPreviewMano() {
+        const t = analizzaMano(selezionate);
+        const dC = document.getElementById('display-chips'), dM = document.getElementById('display-mult');
+        if (t) {
+            let bc = handsInfo[t].chips + (handsInfo[t].level * 10);
+            let bm = handsInfo[t].mult + (handsInfo[t].level * 2);
+            jokers.forEach(j => { bc += j.chips; bm += j.mult; });
+            dC.innerText = bc; dM.innerText = bm;
+        } else { dC.innerText = "0"; dM.innerText = "0"; }
+    }
+
+    function aggiornaUI() {
+        document.getElementById('money-display').innerText = `$${money}`;
+        document.getElementById('shop-money-display').innerText = `$${money}`;
+        document.getElementById('hands-left').innerText = handsLeft;
+        document.getElementById('discards-left').innerText = discardsLeft;
+        document.getElementById('target-display').innerText = `OBIETTIVO: ${targetScore}`;
+        document.getElementById('ante-display').innerText = `${ante}/8`;
+        document.getElementById('current-score-display').innerText = currentScore;
+        aggiornaPreviewMano();
+    }
+</script>
+</body>
+</html>

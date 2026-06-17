@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+
+<div class="container" style="text-align: center; padding: 60px 0;">
+    <h2 style="color: #0A4D68; font-size: 2.5rem; margin-bottom: 10px;">Prenota il tuo Ombrellone</h2>
+    <p style="color: #666; margin-bottom: 40px;">Clicca su un ombrellone verde per riservarlo a tuo nome.</p>
+
+    <div class="beach-map">
+        {% for o in ombrelloni %}
+            {% if not o.occupato %}
+                <div class="umbrella free" onclick="apriPrenotazione('{{ o.id }}', '{{ o.numero }}')">
+                    <span style="font-size: 0.8rem;">FILA {{ o.fila }}</span>
+                    <span style="font-size: 1.4rem;">{{ o.numero }}</span>
+                </div>
+            {% else %}
+                <div class="umbrella taken">
+                    <span style="font-size: 0.8rem;">FILA {{ o.fila }}</span>
+                    <span style="font-size: 1.4rem;">{{ o.numero }}</span>
+                    <small style="color: white; font-size: 0.6rem;">OCCUPATO</small>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<div id="modalPrenota" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1000; justify-content:center; align-items:center;">
+    <div style="background:white; padding:40px; border-radius:20px; width:350px; text-align:center; position:relative;">
+        <h3 id="infoOmbrellone" style="color:#0A4D68;">Prenota Ombrellone</h3>
+        <form id="formPrenota" action="" method="POST">
+            <input type="text" name="nome" placeholder="Inserisci il tuo nome" required 
+                   style="width:100%; padding:12px; margin:20px 0; border:1px solid #ddd; border-radius:8px;">
+            <button type="submit" class="btn-primary" style="width:100%; border:none; cursor:pointer;">CONFERMA PRENOTAZIONE</button>
+        </form>
+        <button onclick="chiudiModal()" style="margin-top:15px; background:none; border:none; color:#999; cursor:pointer;">Annulla</button>
+    </div>
+</div>
+
+<script>
+    function gestisciClick(elemento) {
+        // Leggiamo i dati che abbiamo salvato nei "data attributes"
+        let id = elemento.getAttribute('data-id');
+        let numero = elemento.getAttribute('data-numero');
+        
+        // Apriamo la modale usando la funzione che avevamo già
+        apriPrenotazione(id, numero);
+    }
+    
+    function apriPrenotazione(id, numero) {
+        document.getElementById('modalPrenota').style.display = 'flex';
+        document.getElementById('infoOmbrellone').innerText = "Prenota Ombrellone n. " + numero;
+        document.getElementById('formPrenota').action = "/prenota_ombrellone/" + id;
+    }
+    
+    function chiudiModal() {
+        document.getElementById('modalPrenota').style.display = 'none';
+    }
+    </script>
+{% endblock %}

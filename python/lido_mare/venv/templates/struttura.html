@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="max-width: 1100px; margin: 0 auto; padding: 40px 20px;">
+    
+    <h2 style="text-align: center; color: #0A4D68; font-family: 'Montserrat', sans-serif; margin-bottom: 10px;">
+        La Nostra Struttura
+    </h2>
+    <p style="text-align: center; color: #666; margin-bottom: 40px;">
+        Scopri il comfort del Lido Conchiglia Azzurra
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px;">
+        
+        <div style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); height: 350px; display: flex; flex-direction: column;">
+            <div style="width: 100%; height: 280px; overflow: hidden;">
+                <img src="{{ url_for('static', filename='img/spiaggia.jpg') }}" 
+                     style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </div>
+            <p style="text-align: center; padding: 15px; margin: 0; font-weight: bold; color: #0A4D68; font-family: 'Montserrat', sans-serif;">
+                La nostra spiaggia
+            </p>
+        </div>
+
+        <div style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); height: 350px; display: flex; flex-direction: column;">
+            <div style="width: 100%; height: 280px; overflow: hidden;">
+                <img src="{{ url_for('static', filename='img/bar.jpg') }}" 
+                     style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </div>
+            <p style="text-align: center; padding: 15px; margin: 0; font-weight: bold; color: #0A4D68; font-family: 'Montserrat', sans-serif;">
+                Area Bar & Colazioni
+            </p>
+        </div>
+
+        <div style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); height: 350px; display: flex; flex-direction: column;">
+            <div style="width: 100%; height: 280px; overflow: hidden;">
+                <img src="{{ url_for('static', filename='img/aperitivo.jpg') }}" 
+                     style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </div>
+            <p style="text-align: center; padding: 15px; margin: 0; font-weight: bold; color: #0A4D68; font-family: 'Montserrat', sans-serif;">
+                I nostri aperitivi
+            </p>
+        </div>
+
+        <div style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); height: 350px; display: flex; flex-direction: column;">
+            <div style="width: 100%; height: 280px; overflow: hidden;">
+                <img src="{{ url_for('static', filename='img/animazione2.jpg') }}" 
+                     style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </div>
+            <p style="text-align: center; padding: 15px; margin: 0; font-weight: bold; color: #0A4D68; font-family: 'Montserrat', sans-serif;">
+                Divertimento e Animazione
+            </p>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

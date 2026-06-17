@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missione Estate 2026</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial;
+    background: #0b0b0f;
+    color: #f5f5f7;
+}
+
+header {
+    padding: 20px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: #15151b;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+}
+
+input[type="checkbox"] {
+    transform: scale(1.2);
+}
+
+.progress {
+    height: 8px;
+    background: #2a2a33;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 6px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#4f9cff,#7c4dff);
+}
+
+.small {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+button {
+    background: #2b2b36;
+    color: white;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #3a3a48;
+}
+
+textarea {
+    width: 100%;
+    height: 80px;
+    background: #0f0f14;
+    color: white;
+    border-radius: 10px;
+    border: 1px solid #2a2a33;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+🔥 Missione Estate 2026
+<div class="small">Obiettivi fino al 31 Agosto • XP System • Planner + Tracker</div>
+</header>
+
+<div class="container">
+
+<!-- XP -->
+<div class="card">
+<h2>⭐ XP & Livello</h2>
+<div>XP: <span id="xp">0</span></div>
+<div>Livello: <span id="level">1</span></div>
+<div class="progress"><div class="progress-bar" id="xpBar"></div></div>
+<button onclick="addXP(10)">+10 XP test</button>
+</div>
+
+<!-- Obiettivi -->
+<div class="card">
+<h2>🎯 Obiettivi Principali</h2>
+
+<div id="tasks"></div>
+
+</div>
+
+<!-- Planner -->
+<div class="card">
+<h2>📅 Planner Settimanale</h2>
+<div class="small">Struttura automatica base</div>
+
+<div class="task">Lunedì - Patente + Lettura + Scrittura</div>
+<div class="task">Martedì - TALC-I + Agent AI + Bici</div>
+<div class="task">Mercoledì - Patente + Lettura + Python</div>
+<div class="task">Giovedì - TALC-I + Scrittura + Corsa</div>
+<div class="task">Venerdì - Agent AI + Python + Bici</div>
+<div class="task">Sabato - CAI / Viaggetti / Fotografia</div>
+<div class="task">Domenica - Recupero + The Bull</div>
+
+</div>
+
+<!-- Notes -->
+<div class="card">
+<h2>📝 Note personali</h2>
+<textarea id="notes" placeholder="Scrivi qui..."></textarea>
+</div>
+
+<!-- Calendar -->
+<div class="card">
+<h2>📆 Countdown Estate</h2>
+<div>Fine estate: 31 Agosto</div>
+<div class="small" id="countdown"></div>
+</div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const tasksData = [
+ {name:"Patente C", xp:50},
+ {name:"TALC-I", xp:60},
+ {name:"Lettura (5 libri)", xp:40},
+ {name:"Scrittura", xp:40},
+ {name:"Agent AI", xp:80},
+ {name:"Corsa", xp:30},
+ {name:"Bici", xp:30},
+ {name:"Volontariato", xp:25},
+ {name:"Python/C++", xp:35},
+ {name:"Fotografia", xp:20},
+ {name:"CAI", xp:20},
+ {name:"Cannocchiale", xp:15},
+ {name:"The Bull", xp:20},
+ {name:"Basket", xp:15},
+ {name:"Viaggetti", xp:50}
+];
+
+// ===== INIT =====
+let xp = parseInt(localStorage.getItem("xp")) || 0;
+
+function save() {
+ localStorage.setItem("xp", xp);
+}
+
+function updateXP() {
+ document.getElementById("xp").innerText = xp;
+ let level = Math.floor(xp / 100) + 1;
+ document.getElementById("level").innerText = level;
+ document.getElementById("xpBar").style.width = (xp % 100) + "%";
+}
+
+function addXP(val){
+ xp += val;
+ save();
+ updateXP();
+}
+
+// ===== TASKS =====
+function loadTasks(){
+ const container = document.getElementById("tasks");
+ container.innerHTML = "";
+
+ tasksData.forEach((t,i)=>{
+   let done = localStorage.getItem("task_"+i) === "1";
+
+   let div = document.createElement("div");
+   div.className = "task";
+
+   div.innerHTML = `
+   <label>
+   <input type="checkbox" ${done ? "checked":""} onchange="toggleTask(${i},${t.xp})">
+   ${t.name}
+   </label>
+   <span>+${t.xp} XP</span>
+   `;
+
+   container.appendChild(div);
+ });
+}
+
+function toggleTask(i,xpVal){
+ let key = "task_"+i;
+ let current = localStorage.getItem(key) === "1";
+
+ if(current){
+   localStorage.setItem(key,"0");
+   xp -= xpVal;
+ } else {
+   localStorage.setItem(key,"1");
+   xp += xpVal;
+ }
+
+ save();
+ updateXP();
+}
+
+// ===== COUNTDOWN =====
+function countdown(){
+ let end = new Date("2026-08-31");
+ let now = new Date();
+ let diff = end - now;
+
+ let days = Math.floor(diff / (1000*60*60*24));
+
+ document.getElementById("countdown").innerText =
+ days + " giorni rimanenti";
+}
+
+// ===== NOTES =====
+let notes = document.getElementById("notes");
+notes.value = localStorage.getItem("notes") || "";
+
+notes.addEventListener("input", ()=>{
+ localStorage.setItem("notes", notes.value);
+});
+
+// ===== INIT =====
+loadTasks();
+updateXP();
+countdown();
+
+</script>
+
+</body>
+</html>

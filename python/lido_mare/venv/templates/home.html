@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <h1>Conchiglia Azzurra</h1>
+    <p>Tranquillità, divertimento e spiagge mozzafiato</p>
+    <a href="{{ url_for('prenota') }}" class="btn-primary">PRENOTA ORA</a>
+</section>
+
+<div class="container">
+    <section class="info-section">
+        <h2>Descrizione</h2>
+        <p>Lo stabilimento balneare <strong>Conchiglia Azzurra</strong> è la soluzione perfetta per chi è alla ricerca di una vacanza all'insegna di tranquillità, divertimento e spiagge mozzafiato, che siate in compagnia di amici o in famiglia.</p>
+        <p>I servizi offerti dallo stabilimento sono tantissimi: lettini ed ombrelloni, docce calde e fredde, animazione per divertimento assicurato, bar molto fornito, per iniziare la giornata con una colazione sul mare, rinfrescarsi con una bibita o gustarsi un abbondante aperitivo direttamente sulla spiaggia.</p>
+        <p>Spiaggia pulita, cordialità e tranquillità sono gli aggettivi che caratterizzano lo stabilimento Conchiglia Azzurra.</p>
+    </section>
+
+    <section class="info-section">
+        <h2>Dove si trova</h2>
+        <p>Il lido Conchiglia Azzurra si trova nella località di <strong>Francavilla al Mare</strong>, per l'esattezza in <strong>Via Cristoforo Colombo, 66023 Francavilla al Mare CH</strong>.</p>
+        <p>Lo stabilimento si trova nei pressi della suggestiva Arena del Mare e del parco comunale di Francavilla al Mare.</p>
+    </section>
+
+    <section class="info-section">
+        <h2>Come raggiungerci</h2>
+        <p>Il lido può essere raggiunto facilmente con i mezzi pubblici come il <strong>treno</strong>: la fermata più vicina, quella di Francavilla al Mare, dista solo <strong>750 metri</strong> dallo stabilimento.</p>
+    </section>
+</div>
+<hr style="margin: 60px 0; border: 0; border-top: 1px solid #ddd; max-width: 900px; margin-left: auto; margin-right: auto;">
+
+<div class="container" style="max-width: 900px; margin: 0 auto; padding-bottom: 60px;">
+    <h2 style="text-align: center; color: #0A4D68; font-family: 'Montserrat', sans-serif; margin-bottom: 30px;">
+        La Nostra Struttura
+    </h2>
+    <div class="slider-container" style="position: relative; overflow: hidden; width: 100%; height: 500px;">
+        <div id="treno-foto" style="display: flex; transition: transform 0.8s ease; width: 600%;">
+            <img src="{{ url_for('static', filename='img/bar.jpg') }}" style="width: 16.66%; height: 500px; object-fit: cover;">
+            <img src="{{ url_for('static', filename='img/bar2.jpg') }}" style="width: 16.66%; height: 500px; object-fit: cover;">
+            <img src="{{ url_for('static', filename='img/bar3.jpg') }}" style="width: 16.66%; height: 500px; object-fit: cover;">
+            <img src="{{ url_for('static', filename='img/animazione.jpg') }}" style="width: 16.66%; height: 500px; object-fit: cover;">
+            <img src="{{ url_for('static', filename='img/area_relax.jpg') }}" style="width: 16.66%; height: 500px; object-fit: cover;">
+            <img src="{{ url_for('static', filename='img/spiaggia.jpg') }}" style="width: 16.66%; height: 500px; object-fit: cover;">
+        </div>
+    
+        <button onclick="sposta(-1)" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); background: rgba(10, 77, 104, 0.6); color: white; border: none; padding: 15px; border-radius: 50%; cursor: pointer; z-index: 10;">&#10094;</button>
+        <button onclick="sposta(1)" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: rgba(10, 77, 104, 0.6); color: white; border: none; padding: 15px; border-radius: 50%; cursor: pointer; z-index: 10;">&#10095;</button>
+    </div>
+    
+        <button onclick="sposta(-1)" style="position: absolute; left: 10px; top: 50%;"> < </button>
+        <button onclick="sposta(1)" style="position: absolute; right: 10px; top: 50%;"> > </button>
+    </div>
+    
+    <script>
+        let posizione = 0;
+        const totaleFoto = 6; // Abbiamo 6 foto
+    
+        function sposta(direzione) {
+            posizione += direzione;
+            
+            // Se va oltre l'ultima, torna alla prima
+            if (posizione >= totaleFoto) posizione = 0;
+            // Se va prima della prima, va all'ultima
+            if (posizione < 0) posizione = totaleFoto - 1;
+            
+            // Sposta il treno. 16.66 è lo spostamento per ogni singola foto
+            document.getElementById('treno-foto').style.transform = `translateX(-${posizione * 16.66}%)`;
+        }
+    </script>
+{% endblock %}

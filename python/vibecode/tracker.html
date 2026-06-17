@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Tracker 5km</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #121214;
+            --card-bg: #1a1a1e;
+            --text-color: #ffffff;
+            --text-muted: #a0a0a5;
+            --primary: #00adb5;
+            --secondary: #393e46;
+            --success: #00e676;
+            --danger: #ff1744;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 2fr;
+            }
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 1px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--secondary);
+            border: 1px solid transparent;
+            border-radius: 6px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: #121214;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #008c95;
+        }
+
+        #btn-cancel {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--secondary);
+            margin-top: 5px;
+        }
+        #btn-cancel:hover {
+            background-color: rgba(255,255,255,0.05);
+        }
+
+        /* Stats Styles */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background-color: rgba(255,255,255,0.03);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-box .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        /* Goal Progress */
+        .goal-container {
+            background-color: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .progress-bar-bg {
+            background-color: var(--secondary);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--secondary);
+        }
+
+        th {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .pace-fast {
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .pace-slow {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .actions button {
+            width: auto;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            margin: 0 2px;
+        }
+
+        .btn-delete { background-color: var(--danger); color: white; }
+        .btn-delete:hover { background-color: #bd1234; }
+        .btn-edit { background-color: var(--secondary); color: white; }
+        .btn-edit:hover { background-color: #4f535c; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--secondary);
+        }
+        .badge.corsa { color: #ffb74d; }
+        .badge.bici { color: #64b5f6; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Fitness Tracker 5km</h1>
+            <p>Traccia le tue sessioni di corsa e bici verso l'obiettivo perfetto</p>
+        </header>
+
+        <div class="dashboard-grid">
+            
+            <div class="card">
+                <h2 id="form-title">Nuovo Allenamento</h2>
+                <form id="workout-form">
+                    <input type="hidden" id="workout-id">
+                    
+                    <div class="form-group">
+                        <label for="type">Tipo Attività</label>
+                        <select id="type" required>
+                            <option value="Corsa">Corsa 🏃‍♂️</option>
+                            <option value="Bici">Bici 🚴‍♂️</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">Data</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="distance">Distanza (km)</label>
+                        <input type="number" id="distance" step="0.01" min="0.01" placeholder="es. 5.00" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="min">Minuti</label>
+                            <input type="number" id="min" min="0" placeholder="min" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sec">Secondi</label>
+                            <input type="number" id="sec" min="0" max="59" placeholder="sec" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notes">Note (opzionale)</label>
+                        <textarea id="notes" rows="2" placeholder="Come è andata?"></textarea>
+                    </div>
+
+                    <button type="submit" id="btn-submit">Salva Sessione</button>
+                    <button type="button" id="btn-cancel" style="display:none;">Annulla Modifica</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Pannello Statistiche</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <label>Distanza Totale</label>
+                        <div class="value" id="stat-total-dist">0.00 km</div>
+                    </div>
+                    <div class="stat-box">
+                        <label>Record Ritmo (Corsa)</label>
+                        <div class="value" id="stat-best-pace">--:--</div>
+                    </div>
+                    <div class="stat-box">
+                        <label>Media Distanza Mese</label>
+                        <div class="value" id="stat-monthly-avg">0.00 km</div>
+                    </div>
+                </div>
+
+                <div class="goal-container">
+                    <div style="display: flex; justify-content: space-between; font-weight: 600;">
+                        <span>Obiettivo Corsa: 5km in 20:00 (4:00 min/km)</span>
+                        <span id="goal-percentage">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="goal-progress"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; height: 220px; position: relative;">
+                    <canvas id="speedChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card full-width">
+                <h2>Cronologia Allenamenti</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Data</th>
+                                <th>Distanza</th>
+                                <th>Tempo</th>
+                                <th>Velocità Media</th>
+                                <th>Ritmo</th>
+                                <th>Calorie Est.</th>
+                                <th>Note</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workout-history">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Stato dell'applicazione
+        let workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+        let chartInstance = null;
+        let isEditing = false;
+
+        // Elementi DOM
+        const form = document.getElementById('workout-form');
+        const btnSubmit = document.getElementById('btn-submit');
+        const btnCancel = document.getElementById('btn-cancel');
+        const formTitle = document.getElementById('form-title');
+
+        // Imposta la data odierna nel form di default
+        document.getElementById('date').value = new Date().toISOString().split('T')[0];
+
+        // Gestore Form (Inserimento / Modifica)
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('workout-id').value;
+            const type = document.getElementById('type').value;
+            const date = document.getElementById('date').value;
+            const distance = parseFloat(document.getElementById('distance').value);
+            const min = parseInt(document.getElementById('min').value) || 0;
+            const sec = parseInt(document.getElementById('sec').value) || 0;
+            const notes = document.getElementById('notes').value;
+
+            const totalSeconds = (min * 60) + sec;
+            
+            // Calcoli Automatici
+            const speed = distance / (totalSeconds / 3600); // km/h
+            const paceTotalSec = totalSeconds / distance; // sec/km
+            const paceMin = Math.floor(paceTotalSec / 60);
+            const paceSec = Math.round(paceTotalSec % 60);
+            const paceStr = `${paceMin}:${paceSec.toString().padStart(2, '0')}`;
+
+            // Stima Calorie empirica (Corsa: ~1kcal*kg*km, Bici: ~0.4kcal*kg*km. Assumiamo peso medio 70kg)
+            const caloriesFactor = type === 'Corsa' ? 70 : 30;
+            const calories = Math.round(distance * caloriesFactor);
+
+            const workoutData = {
+                id: isEditing ? id : Date.now().toString(),
+                type,
+                date,
+                distance,
+                totalSeconds,
+                speed: parseFloat(speed.toFixed(2)),
+                paceStr,
+                paceTotalSec,
+                calories,
+                notes
+            };
+
+            if (isEditing) {
+                workouts = workouts.map(w => w.id === id ? workoutData : w);
+                isEditing = false;
+                btnSubmit.textContent = 'Salva Sessione';
+                formTitle.textContent = 'Nuovo Allenamento';
+                btnCancel.style.display = 'none';
+            } else {
+                workouts.push(workoutData);
+            }
+
+            saveAndRender();
+            form.reset();
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('workout-id').value = '';
+        });
+
+        // Cancella modifica
+        btnCancel.addEventListener('click', () => {
+            isEditing = false;
+            form.reset();
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('workout-id').value = '';
+            btnSubmit.textContent = 'Salva Sessione';
+            formTitle.textContent = 'Nuovo Allenamento';
+            btnCancel.style.display = 'none';
+        });
+
+        // Funzione Salva e Aggiorna Interfaccia
+        function saveAndRender() {
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+            renderTable();
+            renderStats();
+            renderChart();
+        }
+
+        // Render Tabella Cronologia
+        function renderTable() {
+            const tbody = document.getElementById('workout-history');
+            tbody.innerHTML = '';
+
+            // Ordina per data decrescente per la tabella
+            const sortedWorkouts = [...workouts].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if(sortedWorkouts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted);">Nessun allenamento registrato. Inizia ora!</td></tr>`;
+                return;
+            }
+
+            sortedWorkouts.forEach(w => {
+                const tr = document.createElement('tr');
+                
+                // Logica colore ritmo (soglia 4:30 min/km = 270 secondi)
+                // Applichiamo la formattazione solo alla corsa come da logica podistica standard
+                let paceClass = '';
+                if(w.type === 'Corsa') {
+                    paceClass = w.paceTotalSec <= 270 ? 'pace-fast' : 'pace-slow';
+                }
+
+                const minStr = Math.floor(w.totalSeconds / 60);
+                const secStr = (w.totalSeconds % 60).toString().padStart(2, '0');
+
+                tr.innerHTML = `
+                    <td><span class="badge ${w.type.toLowerCase()}">${w.type}</span></td>
+                    <td>${formatDate(w.date)}</td>
+                    <td>${w.distance.toFixed(2)} km</td>
+                    <td>${minStr}:${secStr}</td>
+                    <td>${w.speed} km/h</td>
+                    <td class="${paceClass}">${w.paceStr} min/km</td>
+                    <td>${w.calories} kcal</td>
+                    <td style="font-size:0.9rem; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${w.notes}">${w.notes || '-'}</td>
+                    <td class="actions">
+                        <button class="btn-edit" onclick="editWorkout('${w.id}')">Modifica</button>
+                        <button class="btn-delete" onclick="deleteWorkout('${w.id}')">Elimina</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Render Statistiche e Obiettivo
+        function renderStats() {
+            // 1. Distanza Totale
+            const totalDist = workouts.reduce((sum, w) => sum + w.distance, 0);
+            document.getElementById('stat-total-dist').textContent = `${totalDist.toFixed(2)} km`;
+
+            // 2. Record Ritmo (Solo per la corsa)
+            const runningWorkouts = workouts.filter(w => w.type === 'Corsa');
+            if(runningWorkouts.length > 0) {
+                const bestPaceWorkout = runningWorkouts.reduce((minW, w) => w.paceTotalSec < minW.paceTotalSec ? w : minW, runningWorkouts[0]);
+                document.getElementById('stat-best-pace').textContent = `${bestPaceWorkout.paceStr} /km`;
+            } else {
+                document.getElementById('stat-best-pace').textContent = `--:--`;
+            }
+
+            // 3. Media Mensile Distanza (Mese corrente)
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const currentMonthWorkouts = workouts.filter(w => {
+                const d = new Date(w.date);
+                return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+            });
+            
+            if(currentMonthWorkouts.length > 0) {
+                const monthlyTotal = currentMonthWorkouts.reduce((sum, w) => sum + w.distance, 0);
+                document.getElementById('stat-monthly-avg').textContent = `${(monthlyTotal / currentMonthWorkouts.length).toFixed(2)} km`;
+            } else {
+                document.getElementById('stat-monthly-avg').textContent = `0.00 km`;
+            }
+
+            // 4. Calcolo Progresso Obiettivo: 5km in 20 min (Tempo target: 1200 secondi su 5km)
+            // Calcoliamo la vicinanza percentuale basandoci sulle sessioni di corsa di almeno 5km
+            const validRunsForGoal = runningWorkouts.filter(w => w.distance >= 5);
+            let goalPercent = 0;
+
+            if(validRunsForGoal.length > 0) {
+                // Prendi il tempo migliore scalato sui 5km (se ha corso più di 5km proiettiamo il tempo sui 5km teorici basati sul passo)
+                const bestPaceFor5k = Math.min(...validRunsForGoal.map(w => w.paceTotalSec));
+                const estimated5kTime = bestPaceFor5k * 5; // secondi per fare 5km a quel passo
+                
+                // Formula progresso: se ci metti 20 min (1200s) o meno sei al 100%. Altrimenti proporzionale.
+                if (estimated5kTime <= 1200) {
+                    goalPercent = 100;
+                } else {
+                    // Esempio: ci metti 40 minuti (2400s) -> 1200 / 2400 = 50% di efficienza verso l'obiettivo.
+                    goalPercent = Math.round((1200 / estimated5kTime) * 100);
+                }
+            } else if (runningWorkouts.length > 0) {
+                // Se non ha ancora corso 5km, calcola il progresso basandosi sulla distanza massima raggiunta rispetto ai 5km (max 50% del percorso totale)
+                const maxDist = Math.max(...runningWorkouts.map(w => w.distance));
+                goalPercent = Math.round((maxDist / 5) * 50); 
+            }
+
+            document.getElementById('goal-percentage').textContent = `${goalPercent}%`;
+            document.getElementById('goal-progress').style.width = `${goalPercent}%`;
+        }
+
+        // Render Grafico Lineare (Chart.js)
+        function renderChart() {
+            const ctx = document.getElementById('speedChart').getContext('2d');
+            
+            // Ordina per data crescente per l'asse temporale X
+            const sortedWorkouts = [...workouts].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            const labels = sortedWorkouts.map(w => `${formatDate(w.date)} (${w.type === 'Corsa' ? 'C' : 'B'})`);
+            const speedData = sortedWorkouts.map(w => w.speed);
+
+            if (chartInstance) {
+                chartInstance.destroy(); // Distruggi vecchia istanza per evitare bug grafici al refresh
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Velocità Media (km/h)',
+                        data: speedData,
+                        borderColor: '#00adb5',
+                        backgroundColor: 'rgba(0, 173, 181, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#00e676',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#a0a0a5', font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#a0a0a5' },
+                            title: { display: true, text: 'km/h', color: '#a0a0a5' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Funzioni CRUD di supporto globali
+        window.deleteWorkout = function(id) {
+            if(confirm('Sicuro di voler eliminare questa sessione?')) {
+                workouts = workouts.filter(w => w.id !== id);
+                saveAndRender();
+            }
+        }
+
+        window.editWorkout = function(id) {
+            const w = workouts.find(workout => workout.id === id);
+            if(!w) return;
+
+            isEditing = true;
+            
+            document.getElementById('workout-id').value = w.id;
+            document.getElementById('type').value = w.type;
+            document.getElementById('date').value = w.date;
+            document.getElementById('distance').value = w.distance;
+            
+            const minStr = Math.floor(w.totalSeconds / 60);
+            const secStr = w.totalSeconds % 60;
+            document.getElementById('min').value = minStr;
+            document.getElementById('sec').value = secStr;
+            
+            document.getElementById('notes').value = w.notes;
+
+            formTitle.textContent = 'Modifica Allenamento';
+            btnSubmit.textContent = 'Salva Modifiche';
+            btnCancel.style.display = 'block';
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Utility per formattare la data leggibile (GG/MM/AAAA)
+        function formatDate(dateString) {
+            const parts = dateString.split('-');
+            if(parts.length !== 3) return dateString;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        // Inizializzazione App al primo caricamento
+        saveAndRender();
+    </script>
+</body>
+</html>

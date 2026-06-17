@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Hub - Personal Finance Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Money<span>Hub</span></div>
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="portfolio">Portfolio</button>
+            <button class="tab-btn" data-tab="rischio">Rischio</button>
+            <button class="tab-btn" data-tab="budget">Budget</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        
+        <section id="portfolio" class="tab-content active">
+            <div class="summary-cards">
+                <div class="card">
+                    <h3>Valore Totale Portafoglio</h3>
+                    <p id="total-portfolio-value">€0.00</p>
+                </div>
+                <div class="card">
+                    <h3>Profit / Loss Totale</h3>
+                    <p id="total-portfolio-pl">€0.00 (0.00%)</p>
+                </div>
+            </div>
+
+            <div class="grid-layout">
+                <div class="form-container card">
+                    <h3>Aggiungi Asset</h3>
+                    <form id="asset-form">
+                        <div class="form-group">
+                            <label for="asset-name">Nome Asset</label>
+                            <input type="text" id="asset-name" required placeholder="Es. Apple, Tesla, Bitcoin...">
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-category">Categoria</label>
+                            <select id="asset-category" required>
+                                <option value="azione">Azione</option>
+                                <option value="ETF">ETF</option>
+                                <option value="cash">Cash</option>
+                                <option value="cripto">Cripto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-date">Data Acquisto</label>
+                            <input type="date" id="asset-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-qty">Quantità</label>
+                            <input type="number" id="asset-qty" step="any" min="0" required placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-buy-price">Prezzo di Acquisto (€)</label>
+                            <input type="number" id="asset-buy-price" step="any" min="0" required placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="asset-current-price">Prezzo Attuale (€)</label>
+                            <input type="number" id="asset-current-price" step="any" min="0" required placeholder="0.00">
+                        </div>
+                        <button type="submit" class="btn-submit">Inserisci Asset</button>
+                    </form>
+                </div>
+
+                <div class="chart-container card">
+                    <h3>Ripartizione per Categoria</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="portfolioChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container card">
+                <h3>I tuoi Asset</h3>
+                <div class="responsive-table">
+                    <table id="portfolio-table">
+                        <thead>
+                            <tr>
+                                <th>Nome asset</th>
+                                <th>Categoria</th>
+                                <th>Data acquisto</th>
+                                <th>Quantità</th>
+                                <th>Prezzo di acquisto</th>
+                                <th>Prezzo attuale</th>
+                                <th>Valore investito</th>
+                                <th>Valore attuale</th>
+                                <th>Profit/Loss €</th>
+                                <th>Profit/Loss %</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="rischio" class="tab-content">
+            <div class="grid-layout">
+                
+                <div class="card" id="position-sizing-card">
+                    <h3>Position Size / Risk Management</h3>
+                    <form id="risk-calc-form">
+                        <div class="form-group">
+                            <label for="total-capital">Capitale totale disponibile (€)</label>
+                            <input type="number" id="total-capital" min="0" step="any" placeholder="Es. 10000">
+                        </div>
+                        <div class="form-group">
+                            <label for="risk-percent">Percentuale di capitale da rischiare (%)</label>
+                            <input type="number" id="risk-percent" min="0" max="100" step="0.1" placeholder="Es. 1">
+                        </div>
+                        <div class="form-group">
+                            <label for="entry-price">Prezzo di ingresso dell'asset (€)</label>
+                            <input type="number" id="entry-price" min="0" step="any" placeholder="Es. 100">
+                        </div>
+                        <div class="form-group">
+                            <label for="stop-loss">Prezzo di stop loss (€)</label>
+                            <input type="number" id="stop-loss" min="0" step="any" placeholder="Es. 95">
+                        </div>
+                    </form>
+
+                    <div class="risk-outputs">
+                        <div class="output-item">Rischio per azione: <span id="risk-per-share">€0.00</span></div>
+                        <div class="output-item">Rischio massimo in €: <span id="max-risk-euros">€0.00</span></div>
+                        <div class="output-item highlight-qty">Quantità massima di azioni da comprare: <span id="max-qty">0</span></div>
+                        <div id="risk-warning" class="warning-box hide">Soglia critica superata! Stai rischiando più del 2% del tuo capitale su un singolo trade.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Risk Profile Quiz</h3>
+                    <div id="quiz-container">
+                        </div>
+                    <div id="quiz-result" class="hide">
+                        <h4>Profilo Assegnato: <span id="profile-type">-</span></h4>
+                        <p id="profile-description"></p>
+                        <h5>Asset Allocation di Esempio:</h5>
+                        <p id="profile-allocation" class="allocation-box"></p>
+                        <button id="restart-quiz-btn" class="btn-submit">Ricomincia Quiz</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="budget" class="tab-content">
+            <div class="summary-cards budget-summary">
+                <div class="card">
+                    <h3>Totale Entrate</h3>
+                    <p id="total-income" class="text-green">€0.00</p>
+                </div>
+                <div class="card">
+                    <h3>Totale Spese</h3>
+                    <p id="total-expenses" class="text-red">€0.00</p>
+                </div>
+                <div class="card">
+                    <h3>Saldo Mensile</h3>
+                    <p id="monthly-balance">€0.00</p>
+                </div>
+                <div class="card highlight-card">
+                    <h3>% Reddito destinata a Investimenti</h3>
+                    <p id="investment-rate">0.00%</p>
+                </div>
+            </div>
+
+            <div id="investable-box" class="investable-alert hide"></div>
+
+            <div class="grid-layout">
+                <div class="form-container card">
+                    <h3>Inserisci Movimento</h3>
+                    <form id="budget-form">
+                        <div class="form-group">
+                            <label for="budget-type">Tipo di movimento</label>
+                            <select id="budget-type" required>
+                                <option value="entrata">Entrata (Stipendio, Extra, ecc.)</option>
+                                <option value="spesa">Spesa</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="budget-category">Categoria</label>
+                            <select id="budget-category" required>
+                                <option value="stipendio">Stipendio (Entrata)</option>
+                                <option value="extra">Extra (Entrata)</option>
+                                <option value="casa">Casa (Spesa)</option>
+                                <option value="cibo">Cibo (Spesa)</option>
+                                <option value="trasporti">Trasporti (Spesa)</option>
+                                <option value="svago">Svago (Spesa)</option>
+                                <option value="studio">Studio (Spesa)</option>
+                                <option value="investimenti">Investimenti (Spesa)</option>
+                                <option value="altro">Altro (Spesa)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="budget-amount">Importo (€)</label>
+                            <input type="number" id="budget-amount" step="any" min="0" required placeholder="0.00">
+                        </div>
+                        <button type="submit" class="btn-submit">Aggiungi Voce</button>
+                    </form>
+                </div>
+
+                <div class="chart-container card">
+                    <h3>Distribuzione Spese per Categoria</h3>
+                    <div class="canvas-wrapper">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container card">
+                <h3>Registro Voci di Budget</h3>
+                <div class="responsive-table">
+                    <table id="budget-table">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Categoria</th>
+                                <th>Importo</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

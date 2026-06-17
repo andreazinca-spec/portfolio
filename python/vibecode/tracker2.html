@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Tracker 5km - Dashboard Sportiva</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --bg-card: #131a26;
+            --bg-input: #1b2436;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #00f0ff;
+            --accent-green: #39ff14;
+            --accent-red: #ff3838;
+            --teal-run: #0d9488;
+            --blue-bike: #2563eb;
+            --border: #24334d;
+            --glow-blue: rgba(0, 240, 255, 0.2);
+            --glow-green: rgba(57, 255, 20, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .sport-font {
+            font-family: 'Rajdhani', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--text-main);
+            text-shadow: 0 0 10px var(--glow-blue);
+        }
+
+        header h1 span {
+            color: var(--accent-blue);
+        }
+
+        /* Layout Principale */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+            .full-width-row {
+                grid-column: span 2;
+            }
+        }
+
+        /* Pannelli/Card */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            border-left: 4px solid var(--accent-blue);
+            padding-left: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Pannello Statistiche */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--bg-card), #172233);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: var(--accent-blue);
+        }
+
+        .stat-box.highlight::before {
+            background: var(--accent-green);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Monitoraggio Obiettivo */
+        .goal-panel {
+            background: #111827;
+            border: 1px dashed var(--accent-green);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-container {
+            background-color: #1f2937;
+            border-radius: 20px;
+            height: 16px;
+            overflow: hidden;
+            width: 100%;
+            border: 1px solid #374151;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+            box-shadow: 0 0 8px var(--glow-green);
+            transition: width 0.5s ease-in-out;
+        }
+
+        /* Form di Input */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 8px var(--glow-blue);
+        }
+
+        button {
+            cursor: pointer;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-blue);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background-color: #00d8e6;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+            color: var(--text-main);
+            margin-top: 8px;
+        }
+
+        /* Tabelle Custom Responsive */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #162235;
+            color: var(--text-muted);
+            padding: 12px;
+            font-family: 'Rajdhani', sans-serif;
+            text-transform: uppercase;
+            font-size: 1rem;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg-card);
+        }
+
+        tr:hover td {
+            background-color: #172338;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-run { background-color: var(--teal-run); color: white; }
+        .badge-bike { background-color: var(--blue-bike); color: white; }
+
+        /* Evidenziazione Ritmo */
+        .pace-good { color: var(--accent-green); font-weight: bold; }
+        .pace-bad { color: var(--accent-red); font-weight: bold; }
+
+        .btn-action {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            width: auto;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .btn-edit { background-color: #eab308; color: #000; }
+        .btn-delete { background-color: var(--accent-red); color: white; }
+
+        /* --- CALENDARIO --- */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .calendar-nav {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 35px;
+            height: 35px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+        }
+
+        .calendar-nav:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .calendar-day.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        /* Colore Uscite Programmate */
+        .calendar-day.plan-run {
+            background-color: rgba(13, 148, 136, 0.4);
+            border: 1px solid var(--teal-run);
+            box-shadow: inset 0 0 5px var(--teal-run);
+        }
+
+        .calendar-day.plan-bike {
+            background-color: rgba(37, 99, 235, 0.4);
+            border: 1px solid var(--blue-bike);
+            box-shadow: inset 0 0 5px var(--blue-bike);
+        }
+
+        /* Tooltip Personalizzato */
+        .calendar-day .tooltip {
+            display: none;
+            position: absolute;
+            bottom: 115%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #0b1329;
+            border: 1px solid var(--accent-blue);
+            color: white;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            z-index: 10;
+            width: 150px;
+            white-space: normal;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        .calendar-day:hover .tooltip {
+            display: block;
+        }
+
+        /* Lista Uscite Future */
+        .future-list {
+            margin-top: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .future-item {
+            background-color: var(--bg-input);
+            border-left: 4px solid var(--accent-blue);
+            padding: 10px;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .future-item.bike { border-left-color: var(--blue-bike); }
+        .future-item.run { border-left-color: var(--teal-run); }
+
+        .future-info h4 {
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+        .future-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .btn-trash {
+            background: none;
+            border: none;
+            color: var(--accent-red);
+            font-size: 1.1rem;
+            width: auto;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* Contenitore Grafico */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><span>Fitness Tracker</span> 5KM</h1>
+    </header>
+
+    <div class="dashboard-grid">
+        
+        <div class="card full-width-row">
+            <h2>Pannello Statistiche & Obiettivo Generali</h2>
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-label">Distanza Totale</div>
+                    <div id="stat-total-dist" class="stat-value">0.00 km</div>
+                </div>
+                <div class="stat-box highlight">
+                    <div class="stat-label">Record Ritmo Corsa</div>
+                    <div id="stat-record-pace" class="stat-value">--:-- min/km</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Media Mensile (Mese Corrente)</div>
+                    <div id="stat-monthly-avg" class="stat-value">0.00 km</div>
+                </div>
+            </div>
+
+            <div class="goal-panel">
+                <div class="goal-header">
+                    <span><strong>Obiettivo Target:</strong> 5 km in 20:00 min (Passo: 4:00 min/km)</span>
+                    <span id="goal-percentage">Progresso: 0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="goal-progress-bar" class="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 id="form-title">Registra Allenamento</h2>
+            <form id="workout-form">
+                <input type="hidden" id="workout-id">
+                
+                <div class="form-group">
+                    <label for="workout-type">Tipo Attività</label>
+                    <select id="workout-type" required>
+                        <option value="Corsa">Corsa 🏃‍♂️</option>
+                        <option value="Bici">Bici 🚴‍♂️</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="workout-date">Data</label>
+                    <input type="date" id="workout-date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="workout-distance">Distanza (km)</label>
+                    <input type="number" id="workout-distance" step="0.01" min="0.01" placeholder="es: 5.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Tempo Impiegato</label>
+                    <div class="form-row">
+                        <div>
+                            <input type="number" id="workout-minutes" min="0" placeholder="Minuti" required>
+                        </div>
+                        <div>
+                            <input type="number" id="workout-seconds" min="0" max="59" placeholder="Secondi" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="workout-notes">Note (Opzionale)</label>
+                    <textarea id="workout-notes" rows="2" placeholder="Sensazioni, meteo, percorso..."></textarea>
+                </div>
+
+                <button type="submit" id="btn-submit-workout" class="btn-primary">Salva Allenamento</button>
+                <button type="button" id="btn-cancel-edit" class="btn-secondary" style="display:none;">Annulla Modifica</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Andamento Velocità Media</h2>
+            <div class="chart-container">
+                <canvas id="speedChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card full-width-row">
+            <h2>Cronologia Sessioni</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Data</th>
+                            <th>Distanza</th>
+                            <th>Tempo</th>
+                            <th>Velocità Media</th>
+                            <th>Ritmo</th>
+                            <th>Calorie</th>
+                            <th>Note</th>
+                            <th>Azioni</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workout-table-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Pianifica Prossima Uscita</h2>
+            <form id="schedule-form">
+                <div class="form-group">
+                    <label for="schedule-date">Data Futura</label>
+                    <input type="date" id="schedule-date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="schedule-type">Tipo Attività</label>
+                    <select id="schedule-type" required>
+                        <option value="Corsa">Corsa 🏃‍♂️</option>
+                        <option value="Bici">Bici 🚴‍♂️</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="schedule-notes">Obiettivo / Note Sessione</label>
+                    <textarea id="schedule-notes" rows="2" placeholder="es. Lungo di 12km, Ripetute 5x1000m..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">Aggiungi al Calendario</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="calendar-header">
+                <button type="button" class="calendar-nav" id="cal-prev">&lt;</button>
+                <h3 id="calendar-month-year" class="sport-font">Mese Anno</h3>
+                <button type="button" class="calendar-nav" id="cal-next">&gt;</button>
+            </div>
+            
+            <div class="calendar-weekdays">
+                <div>Lun</div><div>Mar</div><div>Mer</div><div>Gio</div><div>Ven</div><div>Sab</div><div>Dom</div>
+            </div>
+            <div class="calendar-grid" id="calendar-days-grid">
+                </div>
+
+            <h2 style="margin-top:25px; border-left-color: var(--accent-green);">Agenda Prossime Uscite</h2>
+            <div class="future-list" id="future-outings-list">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Stato Applicazione
+        let workouts = JSON.parse(localStorage.getItem('workouts')) || [];
+        let scheduledOutings = JSON.parse(localStorage.getItem('scheduledOutings')) || [];
+        let isEditing = false;
+        let currentCalendarDate = new Date();
+        let chartInstance = null;
+
+        // Elementi DOM
+        const workoutForm = document.getElementById('workout-form');
+        const scheduleForm = document.getElementById('schedule-form');
+        const workoutTableBody = document.getElementById('workout-table-body');
+        const futureOutingsList = document.getElementById('future-outings-list');
+        const calendarDaysGrid = document.getElementById('calendar-days-grid');
+        const calendarMonthYearLabel = document.getElementById('calendar-month-year');
+
+        // Imposta date di default odierne sui form
+        document.getElementById('workout-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('schedule-date').value = new Date().toISOString().split('T')[0];
+
+        // --- UTILS DI CONVERSIONE E CALCOLO ---
+        function formatDDMMYYYY(dateString) {
+            const parts = dateString.split('-');
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function calculatePace(minutes, seconds, distance) {
+            if (!distance || distance <= 0) return 0;
+            const totalSeconds = (parseInt(minutes) * 60) + parseInt(seconds);
+            return Math.round(totalSeconds / distance); // Secondi per km
+        }
+
+        function formatPace(totalSecondsPerKm) {
+            if (!totalSecondsPerKm || isNaN(totalSecondsPerKm)) return "--:--";
+            const mins = Math.floor(totalSecondsPerKm / 60);
+            const secs = Math.round(totalSecondsPerKm % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function calculateSpeed(minutes, seconds, distance) {
+            if (!distance || distance <= 0) return 0;
+            const totalHours = ((parseInt(minutes) * 60) + parseInt(seconds)) / 3600;
+            return parseFloat((distance / totalHours).toFixed(2));
+        }
+
+        function calculateCalories(type, distance) {
+            const coeff = type === 'Corsa' ? 70 : 30;
+            return Math.round(distance * coeff);
+        }
+
+        // --- GESTIONE CRUD ALLENAMENTI PASSATI ---
+        workoutForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('workout-id').value;
+            const type = document.getElementById('workout-type').value;
+            const date = document.getElementById('workout-date').value;
+            const distance = parseFloat(document.getElementById('workout-distance').value);
+            const minutes = parseInt(document.getElementById('workout-minutes').value);
+            const seconds = parseInt(document.getElementById('workout-seconds').value);
+            const notes = document.getElementById('workout-notes').value;
+
+            // Calcoli
+            const paceSeconds = calculatePace(minutes, seconds, distance);
+            const speed = calculateSpeed(minutes, seconds, distance);
+            const calories = calculateCalories(type, distance);
+
+            const workoutData = {
+                id: id ? id : Date.now().toString(),
+                type, date, distance, minutes, seconds, paceSeconds, speed, calories, notes
+            };
+
+            if (isEditing) {
+                workouts = workouts.map(w => w.id === id ? workoutData : w);
+                resetWorkoutForm();
+            } else {
+                workouts.push(workoutData);
+            }
+
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+            updateUI();
+            workoutForm.reset();
+            document.getElementById('workout-date').value = new Date().toISOString().split('T')[0];
+        });
+
+        function editWorkout(id) {
+            const workout = workouts.find(w => w.id === id);
+            if (!workout) return;
+
+            document.getElementById('workout-id').value = workout.id;
+            document.getElementById('workout-type').value = workout.type;
+            document.getElementById('workout-date').value = workout.date;
+            document.getElementById('workout-distance').value = workout.distance;
+            document.getElementById('workout-minutes').value = workout.minutes;
+            document.getElementById('workout-seconds').value = workout.seconds;
+            document.getElementById('workout-notes').value = workout.notes;
+
+            document.getElementById('form-title').innerText = "Modifica Allenamento";
+            document.getElementById('btn-submit-workout').innerText = "Aggiorna Sessione";
+            document.getElementById('btn-cancel-edit').style.display = "block";
+            isEditing = true;
+            document.getElementById('form-title').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('btn-cancel-edit').addEventListener('click', resetWorkoutForm);
+
+        function resetWorkoutForm() {
+            document.getElementById('workout-id').value = "";
+            workoutForm.reset();
+            document.getElementById('workout-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('form-title').innerText = "Registra Allenamento";
+            document.getElementById('btn-submit-workout').innerText = "Salva Allenamento";
+            document.getElementById('btn-cancel-edit').style.display = "none";
+            isEditing = false;
+        }
+
+        function deleteWorkout(id) {
+            workouts = workouts.filter(w => w.id !== id);
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+            updateUI();
+        }
+
+        // --- RENDER COMPONENTI PARTE 1 ---
+        function renderTable() {
+            workoutTableBody.innerHTML = '';
+            // Ordine decrescente (dal più recente al più vecchio)
+            const sortedWorkouts = [...workouts].sort((a, b) => b.date.localeCompare(a.date));
+
+            sortedWorkouts.forEach(w => {
+                const tr = document.createElement('tr');
+                
+                let paceClass = "";
+                if(w.type === 'Corsa') {
+                    // 4:30 min/km corrispondono a 270 secondi
+                    paceClass = w.paceSeconds <= 270 ? "pace-good" : "pace-bad";
+                }
+
+                tr.innerHTML = `
+                    <td><span class="badge ${w.type === 'Corsa' ? 'badge-run' : 'badge-bike'}">${w.type}</span></td>
+                    <td>${formatDDMMYYYY(w.date)}</td>
+                    <td>${w.distance.toFixed(2)} km</td>
+                    <td>${w.minutes}m ${w.seconds}s</td>
+                    <td>${w.speed} km/h</td>
+                    <td class="${paceClass}">${formatPace(w.paceSeconds)}</td>
+                    <td>${w.calories} kcal</td>
+                    <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${w.notes}">${w.notes || '-'}</td>
+                    <td>
+                        <button class="btn-action btn-edit" onclick="editWorkout('${w.id}')">Modifica</button>
+                        <button class="btn-action btn-delete" onclick="deleteWorkout('${w.id}')">Elimina</button>
+                    </td>
+                `;
+                workoutTableBody.appendChild(tr);
+            });
+        }
+
+        function renderStats() {
+            // 1. Distanza complessiva
+            const totalDist = workouts.reduce((sum, w) => sum + w.distance, 0);
+            document.getElementById('stat-total-dist').innerText = `${totalDist.toFixed(2)} km`;
+
+            // 2. Record Passo Corsa (Pace inferiore = più veloce)
+            const runs = workouts.filter(w => w.type === 'Corsa' && w.paceSeconds > 0);
+            let bestPace = null;
+            if(runs.length > 0) {
+                bestPace = Math.min(...runs.map(r => r.paceSeconds));
+                document.getElementById('stat-record-pace').innerText = `${formatPace(bestPace)} min/km`;
+            } else {
+                document.getElementById('stat-record-pace').innerText = `--:-- min/km`;
+            }
+
+            // 3. Media Mensile del mese e anno corrente
+            const now = new Date();
+            const currYear = now.getFullYear();
+            const currMonth = String(now.getMonth() + 1).padStart(2, '0');
+            const targetPrefix = `${currYear}-${currMonth}`; // Formato ISO YYYY-MM
+            
+            const currentMonthWorkouts = workouts.filter(w => w.date.startsWith(targetPrefix));
+            if(currentMonthWorkouts.length > 0) {
+                const monthlySum = currentMonthWorkouts.reduce((sum, w) => sum + w.distance, 0);
+                const monthlyAvg = monthlySum / currentMonthWorkouts.length;
+                document.getElementById('stat-monthly-avg').innerText = `${monthlyAvg.toFixed(2)} km`;
+            } else {
+                document.getElementById('stat-monthly-avg').innerText = `0.00 km`;
+            }
+
+            // 4. Monitoraggio Obiettivo (5 km in 20 min -> 1200 secondi totali a 4:00 min/km)
+            renderGoalTracking(bestPace);
+        }
+
+        function renderGoalTracking(bestPaceSeconds) {
+            const maxDistanceRun = workouts.filter(w => w.type === 'Corsa').reduce((max, w) => w.distance > max ? w.distance : max, 0);
+            let percentage = 0;
+
+            if (maxDistanceRun >= 5) {
+                // Calcolo basato sul passo migliore registrato per le corse
+                if (bestPaceSeconds) {
+                    // Target: 4:00 = 240 secondi/km. Se faccio 240 secondi, sono al 100%.
+                    // Se faccio di meno (es: 3:00 = 180s) vado oltre il 100%. Se faccio 300s sono all'80%.
+                    percentage = Math.round((240 / bestPaceSeconds) * 100);
+                    // Manteniamo la scala a partire da un minimo logico del 50% fino a scalare in avanti
+                    if (percentage < 50) percentage = 50;
+                } else {
+                    percentage = 50;
+                }
+            } else {
+                // Progress iniziale proporzionale alla massima distanza fino ad un massimo del 50%
+                percentage = Math.round((maxDistanceRun / 5) * 50);
+            }
+
+            // Limitiamo la barra visiva a un massimo di 100% per coerenza grafica, pur mostrando il valore reale nel testo
+            const barWidth = Math.min(percentage, 100);
+            document.getElementById('goal-progress-bar').style.width = `${barWidth}%`;
+            document.getElementById('goal-percentage').innerText = `Progresso: ${percentage}%`;
+        }
+
+        function renderChart() {
+            // Ordine cronologico crescente per l'asse X del grafico
+            const sortedForChart = [...workouts].sort((a, b) => a.date.localeCompare(b.date));
+            
+            const labels = sortedForChart.map(w => formatDDMMYYYY(w.date));
+            const dataSpeeds = sortedForChart.map(w => w.speed);
+            const datasetColors = sortedForChart.map(w => w.type === 'Corsa' ? '#0d9488' : '#2563eb');
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const ctx = document.getElementById('speedChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Velocità Media (km/h)',
+                        data: dataSpeeds,
+                        borderColor: '#00f0ff',
+                        backgroundColor: 'rgba(0, 240, 255, 0.1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: datasetColors,
+                        pointRadius: 5,
+                        tension: 0.2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#94a3b8' },
+                            title: { display: true, text: 'km/h', color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // ================= PARTE 2: PROGRAMMAZIONE & CALENDARIO ================= -->
+        scheduleForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const date = document.getElementById('schedule-date').value;
+            const type = document.getElementById('schedule-type').value;
+            const notes = document.getElementById('schedule-notes').value;
+
+            const newPlan = {
+                id: Date.now().toString(),
+                date, type, notes
+            };
+
+            scheduledOutings.push(newPlan);
+            localStorage.setItem('scheduledOutings', JSON.stringify(scheduledOutings));
+            
+            updateUI();
+            scheduleForm.reset();
+            document.getElementById('schedule-date').value = new Date().toISOString().split('T')[0];
+        });
+
+        function deleteScheduled(id) {
+            scheduledOutings = scheduledOutings.filter(item => item.id !== id);
+            localStorage.setItem('scheduledOutings', JSON.stringify(scheduledOutings));
+            updateUI();
+        }
+
+        function renderFutureList() {
+            futureOutingsList.innerHTML = '';
+            const todayStr = new Date().toISOString().split('T')[0];
+            
+            // Filtra da oggi in avanti e ordina per data crescente
+            const upcoming = scheduledOutings
+                .filter(item => item.date >= todayStr)
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (upcoming.length === 0) {
+                futureOutingsList.innerHTML = '<p style="color: var(--text-muted); font-size:0.9rem;">Nessuna uscita programmata.</p>';
+                return;
+            }
+
+            upcoming.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `future-item ${item.type === 'Corsa' ? 'run' : 'bike'}`;
+                div.innerHTML = `
+                    <div class="future-info">
+                        <h4>${item.type === 'Corsa' ? '🏃‍♂️ Corsa' : '🚴‍♂️ Bici'} - ${formatDDMMYYYY(item.date)}</h4>
+                        <p>${item.notes}</p>
+                    </div>
+                    <button class="btn-trash" onclick="deleteScheduled('${item.id}')" title="Elimina pianificazione">🗑️</button>
+                `;
+                futureOutingsList.appendChild(div);
+            });
+        }
+
+        function renderCalendar() {
+            calendarDaysGrid.innerHTML = '';
+            
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+            
+            // Nomi dei mesi in italiano
+            const mesi = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+            calendarMonthYearLabel.innerText = `${mesi[month]} ${year}`;
+
+            // Primo giorno del mese (0 = Domenica, 1 = Lunedì... ricalcolato per iniziare da Lunedì)
+            let firstDayIndex = new Date(year, month, 1).getDay();
+            firstDayIndex = firstDayIndex === 0 ? 6 : firstDayIndex - 1; 
+
+            // Numero totale giorni del mese corrente
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            // Celle vuote prima del primo giorno del mese
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'calendar-day empty';
+                calendarDaysGrid.appendChild(emptyCell);
+            }
+
+            // Generazione giorni del mese
+            for (let day = 1; day <= totalDays; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+                dayCell.innerText = day;
+
+                // Formatta data ISO locale della cella corrente per match con l'agenda
+                const currentCellDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                // Cerca se ci sono uscite programmate in questo giorno
+                const outingsThisDay = scheduledOutings.filter(item => item.date === currentCellDateStr);
+
+                if (outingsThisDay.length > 0) {
+                    // Prende la prima attività della giornata per stabilire il colore predominante della cella
+                    const mainType = outingsThisDay[0].type;
+                    dayCell.classList.add(mainType === 'Corsa' ? 'plan-run' : 'plan-bike');
+
+                    // Creazione Tooltip cumulativo per la giornata
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'tooltip';
+                    let tooltipContent = "";
+                    outingsThisDay.forEach(o => {
+                        tooltipContent += `<strong>${o.type.toUpperCase()}:</strong> ${o.notes}<br><hr style="border-color:var(--border); margin:4px 0;">`;
+                    });
+                    // Rimuove l'ultimo tag <hr> superfluo
+                    tooltip.innerHTML = tooltipContent.slice(0, -5);
+                    dayCell.appendChild(tooltip);
+                }
+
+                calendarDaysGrid.appendChild(dayCell);
+            }
+        }
+
+        // Navigazione Calendario
+        document.getElementById('cal-prev').addEventListener('click', () => {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        document.getElementById('cal-next').addEventListener('click', () => {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+
+        // --- AGGIORNAMENTO GLOBALE DELL'INTERFACCIA ---
+        function updateUI() {
+            renderStats();
+            renderChart();
+            renderTable();
+            renderCalendar();
+            renderFutureList();
+        }
+
+        // Inizializzazione al caricamento della pagina
+        window.onload = function() {
+            // Dati demo precompilati inseriti solo al primissimo avvio per non lasciare l'app vuota
+            if(workouts.length === 0 && scheduledOutings.length === 0) {
+                const oggi = new Date();
+                const ieri = new Date(Date.now() - 86400000);
+                const domani = new Date(Date.now() + 86400000);
+                
+                workouts = [
+                    {
+                        id: "demo1",
+                        type: "Corsa",
+                        date: ieri.toISOString().split('T')[0],
+                        distance: 5.20,
+                        minutes: 24,
+                        seconds: 10,
+                        paceSeconds: 279, // 4:38 min/km
+                        speed: 12.91,
+                        calories: 364,
+                        notes: "Ottimo allenamento serale, gambe agili."
+                    },
+                    {
+                        id: "demo2",
+                        type: "Bici",
+                        date: oggi.toISOString().split('T')[0],
+                        distance: 15.00,
+                        minutes: 42,
+                        seconds: 0,
+                        paceSeconds: 168, // 2:48 min/km
+                        speed: 21.43,
+                        calories: 450,
+                        notes: "Giro in pianura a ritmo costante."
+                    }
+                ];
+                
+                scheduledOutings = [
+                    {
+                        id: "demo_sched1",
+                        date: domani.toISOString().split('T')[0],
+                        type: "Corsa",
+                        notes: "Tentativo record sui 5km a 4:25 min/km!"
+                    }
+                ];
+                
+                localStorage.setItem('workouts', JSON.stringify(workouts));
+                localStorage.setItem('scheduledOutings', JSON.stringify(scheduledOutings));
+            }
+            updateUI();
+        };
+    </script>
+</body>
+</html>
